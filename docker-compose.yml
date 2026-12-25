@@ -1,0 +1,68 @@
+version: "3.8"
+
+services:
+  # BODI HOSTING control panel (backend + built frontend)
+  bodi:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bodi_hosting
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://bodi:${POSTGRES_PASSWORD:-change_me}@postgres:5432/bodi
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      RUNTIME_MODE: ${RUNTIME_MODE:-process}
+      STORAGE_ROOT: /var/lib/bodi/storage
+    volumes:
+      - bodi_data:/var/lib/bodi
+      # Only mount Docker socket when RUNTIME_MODE=docker AND you accept the
+      # security implications. NEVER expose this to untrusted multi-tenant users
+      # without an isolation layer. Use a remote worker instead (see README).
+      # - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # PostgreSQL persistent database
+  postgres:
+    image: postgres:16-alpine
+    container_name: bodi_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bodi
+      POSTGRES_USER: bodi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bodi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Reverse proxy with automatic HTTPS (Caddy)
+  caddy:
+    image: caddy:2-alpine
+    container_name: bodi_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - bodi
+
+volumes:
+  bodi_data:
+  pg_data:
+  caddy_data:
+  caddy_config:

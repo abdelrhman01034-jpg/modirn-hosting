@@ -1,0 +1,32 @@
+# BODI HOSTING reverse proxy configuration
+# Replace hosting.yourdomain.com with your actual domain.
+# Caddy automatically provisions and renews Let's Encrypt certificates.
+
+hosting.yourdomain.com {
+    encode gzip
+
+    # WebSocket terminal & API
+    handle /ws/* {
+        reverse_proxy bodi:8000
+    }
+    handle /api/* {
+        reverse_proxy bodi:8000
+    }
+    handle /apps/* {
+        reverse_proxy bodi:8000
+    }
+    handle /docs* {
+        reverse_proxy bodi:8000
+    }
+    handle /openapi.json {
+        reverse_proxy bodi:8000
+    }
+
+    # Frontend and everything else
+    reverse_proxy bodi:8000
+}
+
+# Optional: route a deployed custom domain to a specific app port
+# www.example.com {
+#     reverse_proxy 127.0.0.1:20000
+# }

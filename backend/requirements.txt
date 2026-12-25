@@ -1,0 +1,20 @@
+# Backend dependencies
+# Pydantic v1 is used for maximum portability (pure-Python wheels on Android/Termux,
+# Linux, macOS and Windows). On standard Linux/servers the stack can be upgraded to
+# pydantic v2 by adjusting the schemas; functionality is identical.
+fastapi==0.100.1
+uvicorn[standard]==0.23.2
+sqlalchemy==2.0.49
+alembic==1.12.1
+pydantic==1.10.27
+email-validator==2.1.0
+python-multipart==0.0.6
+# bcrypt is used directly (avoids passlib's legacy backend detection issues)
+bcrypt>=4.0.1
+python-jose[cryptography]==3.3.0
+ecdsa==0.18.0
+aiofiles==23.2.1
+httpx==0.25.2
+itsdangerous==2.1.2
+# psutil is optional; platform metrics fall back to /proc when unavailable.
+psutil==5.9.8; platform_system != "Android"

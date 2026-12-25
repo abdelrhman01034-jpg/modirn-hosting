@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Build outputs
+frontend/dist/
+
+# Runtime data
+storage/
+backend/bodi.db
+backend/bodi.db-journal
+*.log
+
+# Secrets
+.env
+*.pem
+*.key
+
+# OS
+.DS_Store
+
+# Private administrator password configuration (edit locally, never commit)
+backend/app/admin_config.py
+
+# Persistent signing key
+storage/.bodi_secret_key

@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Server, Plus, Rocket, Globe2, FolderOpen, UserCircle2,
-  ShieldCheck, LogOut, Menu, X, Activity, Languages, Send, ChevronRight, Sparkles
+  Menu, X, Activity, Languages, Send, ChevronRight, Sparkles
 } from 'lucide-react'
-import { useAuth } from '../lib/auth'
-import { useToast } from '../lib/toast'
 import { useLanguage, useTranslation } from '../lib/languages'
 import { $get } from '../lib/api'
 import { Logo } from './Logo'
@@ -31,9 +29,7 @@ const PAGE_TITLES: Record<string, string> = {
 }
 
 export default function Layout() {
-  const { user, logout } = useAuth()
-  const toast = useToast()
-  const navigate = useNavigate()
+  const user = null
   const location = useLocation()
   const { language, setLanguage } = useLanguage()
   const { t, dir } = useTranslation()
@@ -58,12 +54,6 @@ export default function Layout() {
       .catch(() => {})
     return () => { alive = false }
   }, [])
-
-  const doLogout = async () => {
-    await logout()
-    toast.push('Logged out', 'success')
-    navigate('/login')
-  }
 
   const toggleLanguage = () => setLanguage(language === 'en' ? 'ar' : 'en')
 
@@ -96,26 +86,6 @@ export default function Layout() {
           )}
         </NavLink>
       ))}
-      {user?.role === 'admin' && (
-        <>
-          <div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-bodi-dim">
-            {t('Administration')}
-          </div>
-          <NavLink
-            to="/admin"
-            onClick={() => setMobileOpen(false)}
-            className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-          >
-            {({ isActive }) => (
-              <>
-                <ShieldCheck size={17} className={isActive ? 'text-bodi-accent2' : 'text-bodi-muted'} />
-                <span className="flex-1 truncate">{t('Admin Dashboard')}</span>
-                {isActive && <ChevronRight size={14} className="text-bodi-accent2/80 rtl-flip" />}
-              </>
-            )}
-          </NavLink>
-        </>
-      )}
     </>
   )
 
@@ -158,22 +128,9 @@ export default function Layout() {
             </span>
           </a>
 
-          <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-bodi-accent/25 bg-gradient-to-b from-bodi-accent/20 to-bodi-accent/[0.04] text-sm font-bold text-bodi-accent2">
-              {(user?.username || '?')[0].toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1 leading-tight">
-              <div className="truncate text-sm font-medium text-white">{user?.username}</div>
-              <div className="text-[10px] capitalize text-bodi-muted">{t(user?.role === 'admin' ? 'Role admin' : 'Role user')}</div>
-            </div>
-            <button
-              onClick={doLogout}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-bodi-muted transition hover:bg-bodi-accent/15 hover:text-bodi-accent2"
-              title={t('Logout')}
-              aria-label={t('Logout')}
-            >
-              <LogOut size={16} />
-            </button>
+          <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-bodi-accent/25 bg-bodi-accent/10 text-bodi-accent2"><Activity size={16} /></div>
+            <div><div className="text-sm font-medium text-white">{t("Personal workspace")}</div><div className="text-[10px] text-bodi-muted">{t("Single-user interface")}</div></div>
           </div>
         </div>
       </aside>
@@ -214,7 +171,7 @@ export default function Layout() {
 
           <div className="hidden items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-1.5 text-[11px] text-emerald-200/90 md:flex">
             <Activity size={13} className="text-emerald-300" />
-            {t('System operational')}
+            {t('Personal workspace')}
           </div>
 
           <button
@@ -229,7 +186,7 @@ export default function Layout() {
 
           <div className="hidden items-center gap-2.5 sm:flex">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-bold text-bodi-silver">
-              {(user?.username || '?')[0].toUpperCase()}
+              B
             </div>
             <div className="hidden leading-tight xl:block">
               <div className="max-w-[130px] truncate text-sm font-medium text-white">{user?.username}</div>

@@ -1,13 +1,10 @@
 import React, { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { AuthProvider, useAuth } from './lib/auth'
+import { AuthProvider } from './lib/auth'
 import { ToastProvider } from './lib/toast'
 import { LanguageProvider, useTranslation } from './lib/languages'
 import Layout from './components/Layout'
-import Landing from './pages/Landing'
-import Login from './pages/Login'
 import { BootScreen, EmptyState, Loading } from './components/ui'
-import { ShieldAlert } from 'lucide-react'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Servers = lazy(() => import('./pages/Servers'))
@@ -45,34 +42,19 @@ function ScrollManager() {
 }
 
 function Protected({ children, adminOnly }: { children: React.ReactNode; adminOnly?: boolean }) {
-  const { user, loading } = useAuth()
-  const { t } = useTranslation()
-  if (loading) return <BootScreen />
-  if (!user) return <Navigate to="/login" replace />
-  if (adminOnly && user.role !== 'admin') {
-    return (
-      <div className="mx-auto max-w-xl py-16">
-        <EmptyState
-          icon={<ShieldAlert size={28} />}
-          title={t('Access denied')}
-          description={t('This area is restricted to administrators. Backend authorization is enforced.')}
-        />
-      </div>
-    )
-  }
+  if (adminOnly) return <Navigate to="/dashboard" replace />
   return <>{children}</>
 }
 
 function AppRoutes() {
-  const { user } = useAuth()
   const { dir } = useTranslation()
 
   return (
     <div dir={dir} className="min-h-screen">
       <ScrollManager />
       <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
         <Route
           element={
             <Protected>

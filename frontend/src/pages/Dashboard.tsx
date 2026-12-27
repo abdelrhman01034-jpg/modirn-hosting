@@ -48,7 +48,7 @@ export default function Dashboard() {
       setLoading(false)
     }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { if (user) load(); else setLoading(false) }, [user])
 
   const toggle = async (p: Project) => {
     try {
@@ -83,7 +83,7 @@ export default function Dashboard() {
         eyebrow={t('Overview')}
         title={
           <span>
-            {t('Welcome back,')} <span className="text-accent-gradient">{user?.username}</span>
+            {t('Welcome back,')} <span className="text-accent-gradient">{user?.username || 'Bodi'}</span>
           </span>
         }
         subtitle={t("Here's what's happening with your hosting infrastructure.")}
@@ -102,6 +102,13 @@ export default function Dashboard() {
         }
       />
 
+      {!user && (
+        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-sm text-amber-100">
+          <div className="font-semibold">Personal interface mode</div>
+          <p className="mt-1 text-xs leading-relaxed text-amber-100/75">This public GitHub Pages interface opens without login. Project execution, terminal access, deployments and file operations require a private backend connection. The backend remains protected; this static page cannot run projects by itself.</p>
+        </div>
+      )}
+
       {/* Subscription banner */}
       <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[linear-gradient(110deg,rgba(255,45,63,0.09),rgba(12,12,17,0.6)_42%,rgba(201,206,216,0.035))] p-4 sm:p-5">
         <div className="pointer-events-none absolute -end-10 -top-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,45,63,0.2),transparent_70%)]" />
@@ -113,7 +120,7 @@ export default function Dashboard() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-white">
-                  {isExpired ? t('Account Expired') : stats && remainingDays !== null && remainingDays !== undefined ? t('Active Subscription') : t('No subscription')}
+                  {user ? (isExpired ? t('Account Expired') : stats && remainingDays !== null && remainingDays !== undefined ? t('Active Subscription') : t('No subscription')) : 'Personal mode'}
                 </span>
                 {typeof remainingDays === 'number' && remainingDays > 0 && (
                   <span className="badge border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
@@ -129,7 +136,7 @@ export default function Dashboard() {
                   ? remainingDays > 0
                     ? `${remainingDays} ${t('days')} ${t('remaining')}`
                     : t('Expired')
-                  : t('No subscription')}
+                  : (user ? t('No subscription') : 'Connect private backend to enable hosting')}
               </p>
             </div>
           </div>

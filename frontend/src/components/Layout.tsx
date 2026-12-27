@@ -29,7 +29,6 @@ const PAGE_TITLES: Record<string, string> = {
 }
 
 export default function Layout() {
-  const user = null
   const location = useLocation()
   const { language, setLanguage } = useLanguage()
   const { t, dir } = useTranslation()
@@ -184,15 +183,6 @@ export default function Layout() {
             <span className="hidden sm:inline">{language === 'en' ? 'العربية' : 'English'}</span>
           </button>
 
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-bold text-bodi-silver">
-              B
-            </div>
-            <div className="hidden leading-tight xl:block">
-              <div className="max-w-[130px] truncate text-sm font-medium text-white">{user?.username}</div>
-              <div className="text-[10px] capitalize text-bodi-muted">{t(user?.role === 'admin' ? 'Role admin' : 'Role user')}</div>
-            </div>
-          </div>
         </header>
 
         <main className="min-w-0 flex-1 overflow-x-hidden">

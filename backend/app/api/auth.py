@@ -100,6 +100,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
 def me(user=Depends(get_current_user)):
     return user
 
+
 def _issue_token(user: User, request: Request, response: Response, db: Session) -> TokenOut:
     jti = uuid.uuid4().hex
     token = create_access_token({"sub": str(user.id), "role": user.role, "jti": jti})
@@ -111,12 +112,19 @@ def _issue_token(user: User, request: Request, response: Response, db: Session) 
     )
     db.add(st)
     db.commit()
+
+    # Cross-origin frontend (Vercel) -> backend needs SameSite=None + Secure so
+    # the browser can send this HttpOnly cookie on API and WebSocket requests.
+    is_secure = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto", "").lower() == "https"
+    )
     response.set_cookie(
         key="bodi_token",
         value=token,
         httponly=True,
-        samesite="lax",
-        secure=(request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"),
+        samesite="none" if is_secure else "lax",
+        secure=is_secure,
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
     )

@@ -1,4 +1,6 @@
-export const API_BASE = '/api'
+// Set VITE_API_URL to the public origin of the separately hosted FastAPI backend.
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+export const API_BASE = API_ORIGIN ? `${API_ORIGIN}/api` : '/api'
 
 let authToken: string | null = localStorage.getItem('bodi_token')
 
@@ -82,6 +84,7 @@ export const $delete = <T = any>(p: string) => api<T>(p, { method: 'DELETE' })
 // WebSockets authenticate with the HttpOnly session cookie sent during the
 // handshake, so no stale token needs to be placed in the URL.
 export function wsUrl(path: string) {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
-  return `${proto}//${location.host}${path}`
+  const target = new URL(path, API_ORIGIN || location.origin)
+  target.protocol = target.protocol === 'https:' ? 'wss:' : 'ws:'
+  return target.toString()
 }

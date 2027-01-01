@@ -90,8 +90,12 @@ class Settings:
     MAX_UPLOAD_MB: int = _env("MAX_UPLOAD_MB", 100, int)
     ADMIN_EMAIL: str = _env("ADMIN_EMAIL", "admin@bodi.hosting")
     ADMIN_USERNAME: str = _env("ADMIN_USERNAME", "admin")
-    # First-admin password is read only from the private backend/app/admin_config.py file.
-    CORS_ORIGINS: str = _env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000")
+    # Include the production Vercel origin; set CORS_ORIGINS explicitly on the
+    # backend host if you use a custom domain or additional frontend origins.
+    CORS_ORIGINS: str = _env(
+        "CORS_ORIGINS",
+        "https://modirn-hosting.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000",
+    )
 
     @property
     def cors_origins_list(self):

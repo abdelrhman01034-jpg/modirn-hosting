@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Shield, Lock, Globe2, Send, Languages, AlertCircle, Sparkles, Server } from 'lucide-react'
 import { useAuth } from '../lib/auth'
@@ -6,7 +6,6 @@ import { useToast } from '../lib/toast'
 import { useLanguage, useTranslation } from '../lib/languages'
 import { Spinner } from '../components/ui'
 import { Logo, LogoMark } from '../components/Logo'
-import { $get } from '../lib/api'
 
 export default function Login() {
   const [password, setPassword] = useState('')
@@ -20,19 +19,8 @@ export default function Login() {
   const { language, setLanguage } = useLanguage()
   const { t, dir } = useTranslation()
 
-  const [tgUsername, setTgUsername] = useState<string>('Body_beh1')
-  const [tgUrl, setTgUrl] = useState<string>('https://t.me/Body_beh1')
-
-  useEffect(() => {
-    async function fetchSettings() {
-      try {
-        const settings = await $get('/admin/public/settings')
-        setTgUsername(settings.telegram_username || 'Body_beh1')
-        setTgUrl(settings.telegram_direct_url || 'https://t.me/Body_beh1')
-      } catch { /* keep defaults */ }
-    }
-    fetchSettings()
-  }, [])
+  const tgUsername = 'X_masri'
+  const tgUrl = 'https://t.me/X_masri'
 
   const from = (location.state as any)?.from?.pathname || '/dashboard'
   const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight

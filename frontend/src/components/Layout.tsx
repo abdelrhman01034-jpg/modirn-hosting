@@ -7,7 +7,6 @@ import {
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import { useLanguage, useTranslation } from '../lib/languages'
-import { $get } from '../lib/api'
 import { Logo } from './Logo'
 
 const NAV_ITEMS = [
@@ -38,7 +37,7 @@ export default function Layout() {
   const { language, setLanguage } = useLanguage()
   const { t, dir } = useTranslation()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [tgUrl, setTgUrl] = useState('https://t.me/Body_beh1')
+  const tgUrl = 'https://t.me/X_masri'
 
   useEffect(() => {
     setMobileOpen(false)
@@ -48,16 +47,6 @@ export default function Layout() {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [mobileOpen])
-
-  useEffect(() => {
-    let alive = true
-    $get<any>('/admin/public/settings')
-      .then(s => {
-        if (alive && s?.telegram_direct_url) setTgUrl(s.telegram_direct_url)
-      })
-      .catch(() => {})
-    return () => { alive = false }
-  }, [])
 
   const doLogout = async () => {
     await logout()
